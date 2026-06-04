@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garage Record" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="apple-touch-startup-image" href="./splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="./splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" />
+  <title>Garage Record</title>
+  <!-- V6.7.1 GitHub Pages / Safari test build: calmer visual polish, card header update, edit saved toast -->
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+:root{
+  --bg:#0d1117; --card:#161b22; --muted:#8b949e; --text:#f0f6fc; --line:#30363d; --accent:#2f81f7; --danger:#f85149; --ok:#3fb950; --warn:#d29922;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+#app{max-width:980px;margin:0 auto;padding:16px}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}
+h1{margin:0;font-size:30px} h2{margin:0 0 14px} h3{margin:18px 0 10px} p{color:var(--muted)}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;color:var(--text);background:#21262d}
+button:hover{filter:brightness(1.1)}
+.primary{background:var(--accent)} .ghost{background:#21262d;border:1px solid var(--line)} .danger{background:var(--danger)}
+.toolbar,.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.card{display:flex;flex-direction:column;gap:12px}.cardImg{width:100%;height:155px;object-fit:cover;border-radius:14px;background:#0b0f14;border:1px solid var(--line)}
+.cardTop{display:flex;justify-content:space-between;gap:10px}.badge{font-size:12px;color:#fff;background:#30363d;border-radius:999px;padding:5px 9px;white-space:nowrap}.badge.daily{background:#1f6feb}.badge.project{background:#8957e5}.badge.flip{background:#9e6a03}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.stat{background:#0d1117;border:1px solid var(--line);border-radius:14px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:19px;margin-top:5px}
+.form{display:flex;flex-direction:column;gap:12px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px} label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-weight:700}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#0d1117;color:var(--text);padding:12px;font-size:16px}textarea{min-height:95px}.hidden{display:none!important}.muted{color:var(--muted)}
+.modePicker{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.modePicker.compact{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.modeBtn.active{outline:3px solid var(--accent);background:#1f6feb}
+.vehicleHeader{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.vehicleHeader img{width:120px;height:120px;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:#0b0f14}.vehicleHeader h2{margin:0}.vehicleHeader p{margin:4px 0}
+.timeline{display:flex;flex-direction:column;gap:10px}.log{background:#0d1117;border:1px solid var(--line);border-radius:14px;padding:12px}.logHead{display:flex;justify-content:space-between;gap:8px}.logTitle{font-weight:800}.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:75px;height:75px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.empty{text-align:center;border:1px dashed var(--line);border-radius:18px;padding:32px;margin-top:20px}.stack{display:flex;flex-direction:column;gap:10px}.warn{color:var(--warn)}.ok{color:var(--ok)}hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:620px){.topbar{align-items:flex-start}.vehicleHeader{grid-template-columns:1fr}.vehicleHeader img{width:100%;height:190px}.actions button{flex:1}.card .actions button{flex:1}}
+.miniList{display:flex;flex-direction:column;gap:10px;margin-top:8px}.miniList>div{background:#0d1117;border:1px solid var(--line);border-radius:12px;padding:10px}.miniList span{color:var(--muted)}
+.small{padding:9px 11px;font-size:13px}
+.logThumb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.logThumb p{margin:5px 0 0}
+.logDetailTop{align-items:flex-start;margin:14px 0 18px}
+.logDetailTop h2{margin-top:8px}
+.card h3{margin-top:0}
+@media(max-width:620px){.logThumb{grid-template-columns:1fr}.logThumb button{width:100%}.logDetailTop{flex-direction:column}.logDetailTop button{width:100%}}
+.badgeStack{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.badge.status.sold{background:#6e7681}.badge.status.crashed{background:#f85149}.soldCard{opacity:.72}.soldCard .cardTop h2::after{content:'  SOLD';font-size:12px;color:var(--muted);font-weight:800}
+button:disabled,.disabled{opacity:.45;cursor:not-allowed;filter:none!important}
+
+/* V6.4 iPhone PWA optimization */
+html{min-height:100%;background:var(--bg);-webkit-text-size-adjust:100%;}
+body{min-height:100%;padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 10px);overscroll-behavior-y:none;}
+#app{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));}
+.topbar{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg) 78%,rgba(13,17,23,0));padding-top:10px;padding-bottom:12px;}
+button,input,select,textarea{font-size:16px;}
+button{min-height:46px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+input[type="file"]{padding:10px;background:#0d1117;}
+.photoBox{display:block;background:#0d1117;border:1px solid #263244;border-radius:14px;padding:12px;margin:8px 0;}
+.photoBox strong{display:block;margin-bottom:8px;color:#f8fafc;}
+.card,.panel{box-shadow:0 10px 30px rgba(0,0,0,.18);}
+.actions{position:relative;}
+.installHint{background:#0d1117;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;color:var(--muted);}
+@media(max-width:620px){
+  #app{padding-top:6px;}
+  h1{font-size:26px;}
+  .topbar{gap:8px;}
+  .topbar p{font-size:13px;margin:4px 0 0;}
+  .topbar .ghost{padding:10px 12px;min-width:88px;}
+  .cards{grid-template-columns:1fr;}
+  .modePicker{grid-template-columns:1fr;}
+  .modePicker.compact{grid-template-columns:1fr;}
+  .grid2{grid-template-columns:1fr;}
+  .statGrid{grid-template-columns:1fr 1fr;}
+  .cardImg{height:185px;}
+  .panel{border-radius:16px;padding:14px;}
+  .toolbar .primary{width:100%;}
+  .row.between{align-items:flex-start;}
+}
+
+/* V6.5.1 Safari/GitHub Pages fix: keep Add Vehicle impossible to miss */
+.floatingAdd{display:none;}
+@media(max-width:620px){
+  body{padding-bottom:calc(env(safe-area-inset-bottom) + 92px);}
+  .toolbar{position:relative;z-index:3;margin-top:10px;margin-bottom:16px;}
+  #newVehicleBtn{display:block;width:100%;}
+  .floatingAdd{
+    display:block;
+    position:fixed;
+    left:max(14px,env(safe-area-inset-left));
+    right:max(14px,env(safe-area-inset-right));
+    bottom:calc(env(safe-area-inset-bottom) + 14px);
+    z-index:999;
+    width:auto;
+    min-height:54px;
+    box-shadow:0 12px 36px rgba(0,0,0,.45);
+    border:1px solid rgba(255,255,255,.12);
+  }
+}
+
+  
+.menuGrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.menuGrid button{text-align:left;padding:16px}
+.unitHint::placeholder{color:#6e7681}
+
+
+/* V6.6 major visual refresh */
+:root{
+  --shadow-lg:0 20px 50px rgba(0,0,0,.32);
+  --shadow-md:0 12px 30px rgba(0,0,0,.22);
+  --glass:rgba(255,255,255,.06);
+}
+body{
+  background-attachment:fixed;
+  background-size:cover;
+  transition:background .25s ease,color .25s ease;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at top right, rgba(255,255,255,.10), transparent 25%), radial-gradient(circle at bottom left, rgba(255,255,255,.06), transparent 30%);
+  mix-blend-mode:screen;
+}
+#app{position:relative;z-index:1}
+.topbar{
+  backdrop-filter:blur(18px);
+  background:linear-gradient(180deg, rgba(10,12,18,.86) 75%, rgba(10,12,18,0));
+}
+.topbar .ghost{min-width:96px}
+.hero{
+  overflow:hidden;
+  position:relative;
+  margin-bottom:18px;
+  padding:0;
+}
+.hero::after{
+  content:'';
+  position:absolute;
+  inset:auto -40px -40px auto;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.18), transparent 65%);
+}
+.heroInner{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:20px}
+.hero h2{font-size:34px;margin:6px 0 10px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:900;color:var(--accent-2, var(--accent))}
+.hero p{margin:0;max-width:56ch}
+.heroChips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.heroChip{
+  padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--text);
+}
+.heroStats{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.heroStat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;backdrop-filter:blur(8px)}
+.heroStat span{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.heroStat strong{display:block;font-size:26px;margin-top:6px}
+.card,.panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:var(--shadow-md);
+  backdrop-filter:blur(14px);
+}
+.card{overflow:hidden}
+.cardImg{height:170px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cardTop h2{font-size:24px;line-height:1.05}
+.cardTop p{font-size:14px}
+.badge{font-weight:900;letter-spacing:.02em;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.stat{background:rgba(3,6,12,.35);border:1px solid rgba(255,255,255,.09)}
+.stat strong{font-size:22px}
+button{
+  position:relative;
+  box-shadow:0 8px 18px rgba(0,0,0,.18);
+  transition:transform .08s ease, box-shadow .2s ease, filter .2s ease;
+}
+button:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(0,0,0,.22)}
+button:active{transform:translateY(1px)}
+.primary{
+  background:linear-gradient(135deg, var(--accent), var(--accent-2, var(--accent)));
+  color:#fff;
+}
+.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.danger{background:linear-gradient(135deg, #ff5f56, #d93f36)}
+input,select,textarea{
+  background:rgba(7,10,16,.62);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid color-mix(in srgb, var(--accent) 55%, white 45%);outline-offset:1px}
+.photoBox,.installHint,.miniList>div,.log{background:rgba(7,10,16,.4);border:1px solid rgba(255,255,255,.08)}
+.logThumb{align-items:center}
+.themePreviewPanel{padding:8px 0 2px}
+.themePreviewCard{padding:16px;border-radius:18px;background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.11)}
+.themePreviewCard span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
+.themePreviewCard strong{display:block;font-size:24px;margin:8px 0 6px}
+.themePreviewCard p{margin:0}
+.floatingAdd{backdrop-filter:blur(14px)}
+.empty{background:rgba(255,255,255,.04)}
+
+body.theme-midnight{
+  --bg:#09111d; --card:#111a27; --muted:#95a3b7; --text:#eef5ff; --line:#243344; --accent:#3b82f6; --accent-2:#8b5cf6; --danger:#ef4444; --ok:#34d399; --warn:#f59e0b;
+}
+body.theme-neon{
+  --bg:#08060f; --card:#140d1d; --muted:#c5bfe0; --text:#fcfbff; --line:#39284b; --accent:#12f7ff; --accent-2:#ff3cac; --danger:#ff5468; --ok:#53ffa8; --warn:#ffcc33;
+}
+body.theme-arctic{
+  --bg:#e8eef5; --card:#ffffff; --muted:#617386; --text:#142130; --line:#cdd7e2; --accent:#3a86ff; --accent-2:#5bc0eb; --danger:#ef476f; --ok:#06d6a0; --warn:#ffb703;
+}
+body.theme-ember{
+  --bg:#1c0d08; --card:#2a1510; --muted:#d8b6a5; --text:#fff5ef; --line:#5a2b20; --accent:#ff7a18; --accent-2:#ff3d54; --danger:#ff4d4d; --ok:#9be564; --warn:#ffd166;
+}
+body.theme-retro{
+  --bg:#15120d; --card:#231d16; --muted:#d1b997; --text:#fff8ef; --line:#4e4030; --accent:#f59e0b; --accent-2:#ff4d6d; --danger:#ff595e; --ok:#8ac926; --warn:#ffca3a;
+}
+body.theme-arctic .panel, body.theme-arctic .card{background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.84));}
+body.theme-arctic .topbar{background:linear-gradient(180deg, rgba(232,238,245,.92) 75%, rgba(232,238,245,0));}
+body.theme-arctic input,body.theme-arctic select,body.theme-arctic textarea, body.theme-arctic .photoBox, body.theme-arctic .installHint, body.theme-arctic .miniList>div, body.theme-arctic .log, body.theme-arctic .stat{background:rgba(255,255,255,.75)}
+body.theme-arctic .ghost{background:rgba(20,33,48,.05)}
+body.bg-blueprint{background-image:linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.45)), linear-gradient(rgba(76,110,245,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(76,110,245,.12) 1px, transparent 1px), radial-gradient(circle at top right, rgba(59,130,246,.25), transparent 30%);background-size:auto, 30px 30px, 30px 30px, auto;}
+body.bg-carbon{background-image:linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.52)), repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 12px, transparent 12px 24px), repeating-linear-gradient(-45deg, rgba(255,255,255,.03) 0 12px, transparent 12px 24px);}
+body.bg-sunset{background-image:linear-gradient(180deg, rgba(16,10,6,.25), rgba(16,10,6,.58)), radial-gradient(circle at top left, rgba(255,122,24,.45), transparent 26%), radial-gradient(circle at top right, rgba(255,61,84,.35), transparent 26%), linear-gradient(135deg, rgba(93,38,193,.34), rgba(255,122,24,.16));}
+body.bg-aurora{background-image:linear-gradient(180deg, rgba(4,8,10,.18), rgba(4,8,10,.58)), radial-gradient(circle at 20% 15%, rgba(18,247,255,.35), transparent 28%), radial-gradient(circle at 80% 20%, rgba(255,60,172,.28), transparent 24%), radial-gradient(circle at 50% 100%, rgba(83,255,168,.22), transparent 34%);}
+body.bg-asphalt{background-image:linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.62)), radial-gradient(circle at 10% 20%, rgba(255,255,255,.045) 0 1px, transparent 1px), radial-gradient(circle at 80% 60%, rgba(255,255,255,.04) 0 1px, transparent 1px), radial-gradient(circle at 40% 80%, rgba(255,255,255,.03) 0 1px, transparent 1px), linear-gradient(90deg, transparent, rgba(255,255,255,.03), transparent);background-size:auto, 160px 160px, 220px 220px, 180px 180px, auto;}
+body.bg-skylinecar{background-image:linear-gradient(180deg, rgba(8,14,24,.56), rgba(8,14,24,.74)), url("https://commons.wikimedia.org/wiki/Special:FilePath/Nissan%20Skyline%20GT-R%20R34%20-%2048255865987.jpg"); background-size:cover; background-position:center center;}
+body.bg-roadstercar{background-image:linear-gradient(180deg, rgba(22,10,16,.44), rgba(22,10,16,.68)), url("https://commons.wikimedia.org/wiki/Special:FilePath/Honda%20S2000%20pink%20in%202Fast2Furious.jpg"); background-size:cover; background-position:center center;}
+body.bg-rotarycar{background-image:linear-gradient(180deg, rgba(20,9,9,.48), rgba(20,9,9,.70)), url("https://commons.wikimedia.org/wiki/Special:FilePath/1994%20Mazda%20RX-7%20R2%20in%20Vintage%20Red%2C%20front%20left%20%28Lime%20Rock%29.jpg"); background-size:cover; background-position:center center;}
+
+body.theme-bayside .hero{background:linear-gradient(135deg, rgba(79,136,198,.18), rgba(111,147,183,.08));}
+body.theme-roadster .hero{background:linear-gradient(135deg, rgba(215,117,157,.18), rgba(184,130,164,.08));}
+body.theme-rotary .hero{background:linear-gradient(135deg, rgba(183,72,72,.18), rgba(143,93,93,.08));}
+
+@media(max-width:620px){
+  .heroInner{grid-template-columns:1fr}
+  .hero h2{font-size:28px}
+  .heroStats{grid-template-columns:1fr 1fr}
+}
+
+
+/* V6.7 premium card / mode personality / motion pass */
+.vehicleCard{
+  position:relative;
+  isolation:isolate;
+  transform:translateZ(0);
+}
+.vehicleCard::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:18px;
+  padding:1px;
+  background:linear-gradient(135deg, rgba(255,255,255,.20), rgba(255,255,255,.02), rgba(255,255,255,.14));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+  z-index:2;
+}
+.vehicleCard .cardGlow{
+  position:absolute;
+  inset:-60px -70px auto auto;
+  width:170px;
+  height:170px;
+  border-radius:50%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--mode-color, var(--accent)) 45%, transparent), transparent 68%);
+  filter:blur(2px);
+  opacity:.75;
+  z-index:-1;
+}
+.vehicleCard.mode-daily{--mode-color:#34d399;--mode-color-2:#3b82f6;}
+.vehicleCard.mode-project{--mode-color:#a855f7;--mode-color-2:#f97316;}
+.vehicleCard.mode-flip{--mode-color:#f59e0b;--mode-color-2:#22c55e;}
+.vehicleCard.mode-daily .primary{background:linear-gradient(135deg,#1f9d70,#2563eb)}
+.vehicleCard.mode-project .primary{background:linear-gradient(135deg,#8b5cf6,#f97316)}
+.vehicleCard.mode-flip .primary{background:linear-gradient(135deg,#f59e0b,#16a34a)}
+.vehicleCard.mode-daily .stat strong{color:color-mix(in srgb,#34d399 80%, var(--text) 20%)}
+.vehicleCard.mode-project .stat strong{color:color-mix(in srgb,#c084fc 78%, var(--text) 22%)}
+.vehicleCard.mode-flip .stat strong{color:color-mix(in srgb,#fbbf24 82%, var(--text) 18%)}
+.modeMicro{
+  display:inline-block;
+  margin-bottom:6px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:10px;
+  font-weight:950;
+  color:var(--mode-color, var(--accent));
+}
+.placeholderArt{
+  display:grid;
+  place-items:end start;
+  padding:18px;
+  background:
+    radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--mode-color) 38%, transparent), transparent 28%),
+    linear-gradient(135deg, color-mix(in srgb, var(--mode-color) 22%, #030712 78%), color-mix(in srgb, var(--mode-color-2) 22%, #030712 78%));
+  overflow:hidden;
+  position:relative;
+}
+.placeholderArt::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg, transparent 0 36%, rgba(255,255,255,.10) 36% 38%, transparent 38% 100%), repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 1px, transparent 1px 18px);
+  opacity:.65;
+}
+.placeholderInner{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  z-index:1;
+  padding:12px;
+  border-radius:16px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.13);
+  backdrop-filter:blur(8px);
+}
+.placeholderIcon{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  font-size:22px;
+  font-weight:900;
+  background:linear-gradient(135deg, var(--mode-color), var(--mode-color-2));
+  color:#fff;
+}
+.placeholderInner strong{display:block;font-size:16px;letter-spacing:.08em}
+.placeholderInner span{display:block;color:rgba(255,255,255,.72);font-size:12px;margin-top:3px}
+.cardImg{
+  position:relative;
+  transform:scale(1.001);
+  transition:transform .25s ease, filter .25s ease;
+}
+.vehicleCard:hover .cardImg{transform:scale(1.025);filter:saturate(1.08) contrast(1.04)}
+.vehicleCard:hover{transform:translateY(-2px)}
+.vehicleCard{
+  transition:transform .18s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.vehicleCard:hover{
+  box-shadow:0 22px 55px rgba(0,0,0,.34);
+  border-color:color-mix(in srgb, var(--mode-color) 34%, rgba(255,255,255,.1));
+}
+.vehicleCard .actions button{border-radius:14px}
+.soldCard{filter:saturate(.75)}
+.soldCard::after,
+.crashedCard::after{
+  position:absolute;
+  top:14px;
+  right:14px;
+  left:auto;
+  width:auto;
+  text-align:center;
+  transform:none;
+  padding:8px 14px;
+  font-weight:950;
+  letter-spacing:.14em;
+  font-size:11px;
+  color:#fff;
+  border-radius:999px;
+  z-index:4;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);
+}
+.soldCard::after{
+  content:'SOLD';
+  background:#3b4450;
+  border:1px solid rgba(255,255,255,.14);
+}
+.crashedCard::after{
+  content:'CRASHED';
+  background:#b63d37;
+  border:1px solid rgba(255,255,255,.14);
+}
+.badge.daily{background:linear-gradient(135deg,#059669,#2563eb)}
+.badge.project{background:linear-gradient(135deg,#7c3aed,#e879f9)}
+.badge.flip{background:linear-gradient(135deg,#d97706,#16a34a)}
+.menuGrid button{
+  border-radius:18px;
+  background:linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+}
+.menuGrid button:hover{transform:translateY(-2px)}
+.panel h2,.hero h2,.cardTop h2{letter-spacing:-.04em}
+@keyframes garageFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card,.panel{animation:garageFadeUp .24s ease both}
+.card:nth-child(2){animation-delay:.025s}.card:nth-child(3){animation-delay:.05s}.card:nth-child(4){animation-delay:.075s}.card:nth-child(5){animation-delay:.1s}
+.floatingAdd{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2,var(--accent)));
+  animation:floatButtonIn .22s ease both;
+}
+@keyframes floatButtonIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media(max-width:620px){
+  .vehicleCard:hover,.vehicleCard:hover .cardImg{transform:none}
+  .soldCard::after,.crashedCard::after{font-size:10px;top:12px;right:12px;padding:7px 12px}
+  .placeholderInner{width:100%}
+}
+
+
+/* V6.7.1 calmer visuals + corrected card hierarchy */
+body.theme-midnight{--accent:#4977b8;--accent-2:#64748b;--ok:#3aa879;--warn:#c98b2c;}
+body.theme-neon{--accent:#4aa3b5;--accent-2:#8b6fb2;--ok:#49b17a;--warn:#d09b32;}
+body.theme-ember{--accent:#bd6b34;--accent-2:#9e4e45;--ok:#7ea85c;--warn:#d09b32;}
+body.theme-retro{--accent:#b9873d;--accent-2:#9f5b67;--ok:#789b52;--warn:#c99a3b;}
+body.theme-bayside{--bg:#0d1522;--card:#162133;--muted:#a8b8ca;--text:#eff5fc;--line:#32465f;--accent:#4f88c6;--accent-2:#6f93b7;--danger:#cc6767;--ok:#74ab8d;--warn:#c8a15a;}
+body.theme-roadster{--bg:#1a1015;--card:#25171f;--muted:#d6b4c2;--text:#fff7fb;--line:#4c3340;--accent:#d7759d;--accent-2:#b882a4;--danger:#d16072;--ok:#88a97c;--warn:#d4a15f;}
+body.theme-rotary{--bg:#180d0d;--card:#241313;--muted:#d4b1b1;--text:#fff5f5;--line:#4a2a2a;--accent:#b74848;--accent-2:#8f5d5d;--danger:#dd5a5a;--ok:#88a07a;--warn:#ca9c55;}
+
+body.bg-sunset{background-image:linear-gradient(180deg, rgba(16,10,6,.36), rgba(16,10,6,.66)), radial-gradient(circle at top left, rgba(190,105,45,.18), transparent 28%), radial-gradient(circle at top right, rgba(120,70,100,.14), transparent 28%);}
+body.bg-aurora{background-image:linear-gradient(180deg, rgba(4,8,10,.32), rgba(4,8,10,.68)), radial-gradient(circle at 20% 15%, rgba(65,145,155,.18), transparent 30%), radial-gradient(circle at 80% 20%, rgba(130,90,145,.12), transparent 26%);}
+body.bg-blueprint{background-image:linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.56)), linear-gradient(rgba(76,110,245,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(76,110,245,.055) 1px, transparent 1px);}
+body.bg-carbon{background-image:linear-gradient(180deg, rgba(0,0,0,.40), rgba(0,0,0,.62)), repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 12px, transparent 12px 24px), repeating-linear-gradient(-45deg, rgba(255,255,255,.016) 0 12px, transparent 12px 24px);}
+.vehicleCard .cardGlow{opacity:.26;filter:blur(10px)}
+.vehicleCard.mode-daily{--mode-color:#4f8f78;--mode-color-2:#4b6f9b;}
+.vehicleCard.mode-project{--mode-color:#7d66a3;--mode-color-2:#a1734e;}
+.vehicleCard.mode-flip{--mode-color:#a9823a;--mode-color-2:#5f946c;}
+.vehicleCard.mode-daily .primary,.vehicleCard.mode-project .primary,.vehicleCard.mode-flip .primary{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.vehicleCard.mode-daily .stat strong,.vehicleCard.mode-project .stat strong,.vehicleCard.mode-flip .stat strong{color:var(--text)}
+.badge.daily,.badge.project,.badge.flip{background:rgba(255,255,255,.075);color:var(--text);border:1px solid rgba(255,255,255,.15)}
+.cardTopRaised{align-items:flex-start;margin-bottom:4px}
+.cardTopRaised .badge{display:inline-block;margin-bottom:9px}
+.cardTopRaised h2{margin:0 0 6px;font-size:25px;letter-spacing:-.035em}
+.cardTopRaised p{margin:0;color:var(--muted)}
+.placeholderArt{margin-top:2px;background:linear-gradient(135deg, color-mix(in srgb, var(--mode-color) 13%, #0b111b 87%), color-mix(in srgb, var(--mode-color-2) 12%, #0b111b 88%));}
+.placeholderArt::before{opacity:.30}
+.placeholderIcon{background:linear-gradient(135deg, color-mix(in srgb,var(--mode-color) 75%,#111 25%), color-mix(in srgb,var(--mode-color-2) 75%,#111 25%))}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2,var(--accent)))}
+.hero::after{opacity:.28}.heroChip{background:rgba(255,255,255,.045)}.heroStat{background:rgba(255,255,255,.055)}
+.toastNotice{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translate(-50%,16px);z-index:2000;background:rgba(13,17,23,.94);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 18px 44px rgba(0,0,0,.38);opacity:0;transition:opacity .18s ease, transform .18s ease;backdrop-filter:blur(14px)}
+.toastNotice.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){.cardTopRaised h2{font-size:23px}.cardTopRaised{gap:8px}.toastNotice{bottom:calc(env(safe-area-inset-bottom) + 82px)}}
+
+
+/* V6.7.5 iPhone background + menu cleanup */
+body.menu-screen .topbar #settingsBtn{display:none!important;}
+body.menu-screen .topbar{grid-template-columns:1fr;}
+body.bg-skylinecar,
+body.bg-roadstercar,
+body.bg-rotarycar{
+  background-attachment:scroll!important;
+  background-repeat:no-repeat;
+  background-size:cover!important;
+  background-position:center top!important;
+}
+body.bg-skylinecar::before,
+body.bg-roadstercar::before,
+body.bg-rotarycar::before{
+  background:linear-gradient(180deg, rgba(0,0,0,.50) 0%, rgba(0,0,0,.62) 38%, rgba(0,0,0,.78) 100%), radial-gradient(circle at 50% 0%, rgba(255,255,255,.10), transparent 34%)!important;
+  mix-blend-mode:normal!important;
+}
+@media(max-width:620px){
+  body.bg-skylinecar,
+  body.bg-roadstercar,
+  body.bg-rotarycar{
+    background-size:auto 100vh!important;
+    background-position:center top!important;
+    background-color:var(--bg);
+  }
+  body.bg-skylinecar .hero,
+  body.bg-roadstercar .hero,
+  body.bg-rotarycar .hero{
+    background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.035));
+  }
+  body.bg-skylinecar .card,
+  body.bg-roadstercar .card,
+  body.bg-rotarycar .card,
+  body.bg-skylinecar .panel,
+  body.bg-roadstercar .panel,
+  body.bg-rotarycar .panel{
+    background:linear-gradient(180deg, rgba(16,20,28,.86), rgba(16,20,28,.74));
+    backdrop-filter:blur(18px);
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1>Garage Record</h1>
+        <p>Local-only vehicle records. No account. No cloud.</p>
+      </div>
+      <button id="settingsBtn" class="ghost">Menu</button>
+    </header>
+
+    <main id="view"></main>
+  </div>
+
+  <template id="homeTemplate">
+    <section class="hero panel" id="garageHero"></section>
+    <section class="toolbar">
+    </section>
+    <section id="vehicleList" class="cards"></section>
+    <button id="floatingAddVehicleBtn" class="primary floatingAdd" type="button">+ Add Vehicle</button>
+    <section id="emptyState" class="empty hidden">
+      <h2>No vehicles yet</h2>
+      <p>Add a daily, project car, or flip to start tracking records.</p>
+    </section>
+  </template>
+
+  <template id="vehicleFormTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2 id="formTitle">Add Vehicle</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+
+      <div class="modePicker">
+        <button class="modeBtn" data-mode="daily">Daily</button>
+        <button class="modeBtn" data-mode="project">Project Car</button>
+        <button class="modeBtn" data-mode="flip">Flip</button>
+      </div>
+
+      <form id="vehicleForm" class="form hidden">
+        <h3 id="selectedModeTitle"></h3>
+        <label>Record Name<input name="name" required placeholder="Ex: Brian's Supra" /></label>
+        <div class="grid2">
+          <label>Year<input name="year" inputmode="numeric" placeholder="1994" /></label>
+          <label>Make<input name="make" placeholder="Toyota" /></label>
+          <label>Model<input name="model" placeholder="Supra MK IV" /></label>
+          <label>Engine<input name="engine" placeholder="3.0L 2JZ-GTE" /></label>
+        </div>
+        <label>VIN<input name="vin" placeholder="Optional" /></label>
+        <label>Current Mileage (<span class="distanceUnitText">km</span>)<input name="mileage" type="number" step="1" required placeholder="Required" /></label>
+        <div class="photoBox"><strong>Vehicle Photo</strong><div class="grid2"><label>Photo Library<input name="photoLibrary" type="file" accept="image/*,.heic,.heif" /></label><label>Take Photo<input name="photoCamera" type="file" accept="image/*,.heic,.heif" capture="environment" /></label></div><p class="muted">Use Photo Library for saved pictures or Take Photo for camera.</p></div>
+
+        <div id="dailyFields" class="modeFields hidden">
+          <h3>Daily Setup</h3>
+          <label>Fuel Economy Goal (<span class="economyUnitText">L/100km</span>)<input name="fuelGoal" type="number" step="0.1" placeholder="Optional" /></label>
+        </div>
+
+        <div id="projectFields" class="modeFields hidden">
+          <h3>Project Car Setup</h3>
+          <label>Monthly Budget<input name="monthlyBudget" type="number" step="0.01" placeholder="Ex: 500" /></label>
+        </div>
+
+        <div id="flipFields" class="modeFields hidden">
+          <h3>Flip Setup</h3>
+          <label>Purchase Price<input name="purchasePrice" type="number" step="0.01" placeholder="Ex: 2500" /></label>
+          <label>Target Sale Price<input name="targetSalePrice" type="number" step="0.01" placeholder="Optional" /></label>
+        </div>
+
+        <button class="primary" type="submit">Save Vehicle</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="detailTemplate">
+    <section class="panel">
+      <div class="row between">
+        <button class="ghost backBtn">← Garage</button>
+        <button id="changeModeBtn" class="ghost">Change Mode</button>
+      </div>
+      <div id="vehicleHeader" class="vehicleHeader"></div>
+      <div id="detailStats" class="statGrid"></div>
+      <div class="actions">
+        <button id="addLogBtn" class="primary">+ Add Log</button>
+        <button id="soldVehicleBtn" class="ghost">Sold</button>
+        <button id="crashedVehicleBtn" class="ghost">Crashed</button>
+        <button id="editVehicleBtn" class="ghost">Edit Vehicle</button>
+        <button id="deleteVehicleBtn" class="danger">Delete Record</button>
+      </div>
+      <div id="modePanel"></div>
+      <h2>Record Timeline</h2>
+      <div id="logList" class="timeline"></div>
+    </section>
+  </template>
+
+  <template id="logFormTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2>Add Log</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+      <p id="logVehicleName" class="muted"></p>
+      <div id="logTypePicker" class="modePicker compact"></div>
+      <form id="logForm" class="form hidden">
+        <h3 id="selectedLogTitle"></h3>
+        <label>Date<input name="date" type="date" required /></label>
+        <div id="logDynamicFields"></div>
+        <button class="primary" type="submit">Save Log</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="changeModeTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2>Change Vehicle Mode</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+      <p id="currentModeText" class="muted"></p>
+      <p>Pick the new record type. This does not delete existing logs; it only changes what the dashboard and future log buttons show.</p>
+      <div class="modePicker">
+        <button class="modeBtn" data-change-mode="daily">Daily</button>
+        <button class="modeBtn" data-change-mode="project">Project Car</button>
+        <button class="modeBtn" data-change-mode="flip">Flip</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="menuTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2>Menu</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+      <div class="menuGrid">
+        <button id="openSettings" class="ghost" type="button"><b>Settings</b><br><span class="muted">Units and fuel economy display</span></button>
+        <button id="openBackup" class="ghost" type="button"><b>Backup / Export</b><br><span class="muted">Save your records to a file</span></button>
+        <button id="openImport" class="ghost" type="button"><b>Import</b><br><span class="muted">Restore records from a backup file</span></button>
+      </div>
+    </section>
+  </template>
+
+  <template id="settingsTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2>Settings</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+      <form id="settingsForm" class="form">
+        <h3>Units</h3>
+        <label>Distance Unit
+          <select name="distanceUnit">
+            <option value="km">Kilometres (km)</option>
+            <option value="mi">Miles (mi)</option>
+          </select>
+        </label>
+        <label>Fuel Volume Unit
+          <select name="volumeUnit">
+            <option value="L">Litres (L)</option>
+            <option value="gal">Gallons (US gal)</option>
+          </select>
+        </label>
+        <label>Fuel Economy Display
+          <select name="economyUnit">
+            <option value="L100km">L/100km</option>
+            <option value="mpgUS">MPG US</option>
+            <option value="mpgImp">MPG Imperial</option>
+          </select>
+        </label>
+        <h3>Appearance</h3>
+        <label>Theme
+          <select name="theme">
+            <option value="midnight">Midnight Garage</option>
+            <option value="neon">Neon Night</option>
+            <option value="arctic">Arctic Clean</option>
+            <option value="ember">Ember Sunset</option>
+            <option value="retro">Retro Track</option>
+            <option value="bayside">Blue Legend</option>
+            <option value="roadster">Pink Roadster</option>
+            <option value="rotary">Red Rotary</option>
+          </select>
+        </label>
+        <label>Background
+          <select name="background">
+            <option value="blueprint">Blueprint Grid</option>
+            <option value="carbon">Carbon Fiber</option>
+            <option value="sunset">Sunset Glow</option>
+            <option value="aurora">Aurora Fade</option>
+            <option value="asphalt">Asphalt Shop Floor</option>
+            <option value="skylinecar">Blue Legend Car</option>
+            <option value="roadstercar">Pink Roadster Car</option>
+            <option value="rotarycar">Red Rotary Car</option>
+          </select>
+        </label>
+        <div class="themePreviewPanel">
+          <div class="themePreviewCard">
+            <span>Preview</span>
+            <strong id="themePreviewTitle">Midnight Garage</strong>
+            <p id="themePreviewText">Dark, glossy, clean, and built for greasy thumbs.</p>
+          </div>
+        </div>
+        <p class="muted">The app stores distance as km and fuel as litres inside the backup file. These settings only change what you type, what you see, and how the app looks on your phone.</p>
+        <button class="primary" type="submit">Save Settings</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="backupTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2>Backup / Export</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+      <p>This app is local-only. Export a file when you want to back up or move phones.</p>
+      <div class="stack">
+        <button id="exportInfo" class="primary">Export Info Only</button>
+        <button id="exportReceipts" class="primary">Export Info + Receipts</button>
+        <button id="exportAll" class="primary">Export Info + Receipts + Gallery</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="importTemplate">
+    <section class="panel">
+      <div class="row between">
+        <h2>Import</h2>
+        <button class="ghost backBtn">Back</button>
+      </div>
+      <p class="muted">Import replaces the records stored on this device. Export first if you want a safety copy.</p>
+      <label>Import Backup File<input id="importFile" type="file" accept="application/json,.garage-record" /></label>
+    </section>
+  </template>
+
+
+  <!-- GitHub Pages test build: service worker disabled on purpose for Safari reliability. -->
+
+  <script>
+const STORAGE_KEY = 'garage_record_v5';
+// V6.7.1: GitHub Pages/Safari single-file build with calmer visual polish
+let state = loadState();
+let currentVehicleId = null;
+let pendingMode = null;
+let pendingLogType = null;
+
+const modeLabels = { daily:'Daily', project:'Project Car', flip:'Flip' };
+const themeMeta = {
+  midnight:{title:'Midnight Garage', text:'Dark, glossy, clean, and built for greasy thumbs.', color:'#2f81f7'},
+  neon:{title:'Neon Night', text:'Bright accent colors, nightlife vibes, and tuner energy.', color:'#12f7ff'},
+  arctic:{title:'Arctic Clean', text:'Cool light surfaces with sharp contrast and clean cards.', color:'#5bc0eb'},
+  ember:{title:'Ember Sunset', text:'Warm orange-red tones with a sunset shop feel.', color:'#ff7a18'},
+  retro:{title:'Retro Track', text:'Old-school race colors with a punchy weekend vibe.', color:'#ff4d6d'},
+  bayside:{title:'Blue Legend', text:'Cool metallic blue inspired by a certain late-90s Japanese icon.', color:'#4f88c6'},
+  roadster:{title:'Pink Roadster', text:'Soft pink tuner energy with clean light accents and a playful edge.', color:'#d7759d'},
+  rotary:{title:'Red Rotary', text:'Deep red coupe vibes with a subtle nod to a famous rotary hero.', color:'#b74848'}
+};
+const backgroundMeta = {
+  blueprint:'Blueprint Grid', carbon:'Carbon Fiber', sunset:'Sunset Glow', aurora:'Aurora Fade', asphalt:'Asphalt Shop Floor', skylinecar:'Blue Legend Car', roadstercar:'Pink Roadster Car', rotarycar:'Red Rotary Car'
+};
+const logTypesByMode = {
+  daily: [
+    ['fuel','Fuel Fill'], ['service','Service Done'], ['part','Part Bought'], ['mileage','Mileage Update'], ['note','Note'], ['gallery','Gallery Photo']
+  ],
+  project: [
+    ['mod','Mod Added'], ['wishlist','Wishlist / Future Plan'], ['part','Part Bought'], ['service','Service Done'], ['mileage','Mileage Update'], ['note','Note'], ['gallery','Gallery Photo']
+  ],
+  flip: [
+    ['part','Part Bought'], ['service','Service Done'], ['mileage','Mileage Update'], ['note','Note'], ['gallery','Gallery Photo']
+  ]
+};
+
+const heroCars = [
+  {name:"Brian's Eclipse", year:'1995', make:'Mitsubishi', model:'Eclipse', engine:'2.0L 4G63'},
+  {name:"Brian's Supra", year:'1994', make:'Toyota', model:'Supra MK IV', engine:'3.0L 2JZ-GTE'},
+  {name:"Dom's Charger", year:'1970', make:'Dodge', model:'Charger R/T', engine:'426 Hemi V8'},
+  {name:"Dom's RX-7", year:'1993', make:'Mazda', model:'RX-7 FD', engine:'13B rotary'},
+  {name:"Jesse's Jetta", year:'1995', make:'Volkswagen', model:'Jetta A3', engine:'2.0L'},
+  {name:"Brian's Skyline", year:'1999', make:'Nissan', model:'Skyline GT-R R34', engine:'RB26DETT'},
+  {name:"Suki's S2000", year:'2000', make:'Honda', model:'S2000', engine:'2.0L F20C'},
+  {name:"Roman's Eclipse", year:'2003', make:'Mitsubishi', model:'Eclipse Spyder GTS', engine:'3.0L V6'},
+  {name:"Brian's Evo", year:'2002', make:'Mitsubishi', model:'Lancer Evolution VII', engine:'2.0L 4G63T'},
+  {name:'Yenko Camaro', year:'1969', make:'Chevrolet', model:'Camaro Yenko SYC', engine:'427 V8'},
+  {name:"Han's RX-7", year:'1997', make:'Mazda', model:'RX-7 VeilSide Fortune', engine:'13B rotary'},
+  {name:"Sean's Evo", year:'2006', make:'Mitsubishi', model:'Lancer Evolution IX', engine:'2.0L 4G63T'}
+];
+let currentHeroExample = heroCars[Math.floor(Math.random()*heroCars.length)];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function money(n){ const val=Number(n||0); const abs=Math.abs(val).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); return (val<0?'-$':'$')+abs; }
+function today(){return new Date().toISOString().slice(0,10)}
+function defaultSettings(){return {distanceUnit:'km', volumeUnit:'L', economyUnit:'L100km', theme:'midnight', background:'blueprint'}}
+function normalizeState(s){
+  if(!s || typeof s !== 'object') s={vehicles:[]};
+  if(!Array.isArray(s.vehicles)) s.vehicles=[];
+  s.settings = {...defaultSettings(), ...(s.settings||{})};
+  return s;
+}
+function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {vehicles:[]})}catch{return normalizeState({vehicles:[]})}}
+function saveState(){
+  state=normalizeState(state);
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch(err){
+    console.error('Save failed', err);
+    alert('Save failed. The photo is probably too large for browser storage. Try a smaller photo or remove some gallery/receipt photos.');
+    return false;
+  }
+}
+function appSettings(){ state=normalizeState(state); return state.settings; }
+
+function applyAppearance(){
+  const s=appSettings();
+  const menuOpen=document.body.classList.contains('menu-screen');
+  document.body.className = `theme-${s.theme||'midnight'} bg-${s.background||'blueprint'}${menuOpen?' menu-screen':''}`;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta){
+    const c = (themeMeta[s.theme]&&themeMeta[s.theme].color) || '#2f81f7';
+    meta.setAttribute('content', c);
+  }
+}
+function setMenuScreen(isMenu){
+  document.body.classList.toggle('menu-screen', !!isMenu);
+}
+function refreshThemePreview(form){
+  if(!form) return;
+  const key=form.elements.theme?.value || appSettings().theme || 'midnight';
+  const meta=themeMeta[key] || themeMeta.midnight;
+  const title=document.getElementById('themePreviewTitle');
+  const txt=document.getElementById('themePreviewText');
+  if(title) title.textContent = meta.title + ' • ' + (backgroundMeta[form.elements.background?.value || appSettings().background || 'blueprint'] || '');
+  if(txt) txt.textContent = meta.text;
+}
+function garageStats(){
+  const vs=state.vehicles||[];
+  return {
+    total:vs.length,
+    active:vs.filter(v=>!v.status).length,
+    sold:vs.filter(v=>v.status==='Sold').length,
+    crashed:vs.filter(v=>v.status==='Crashed').length,
+    favorites:vs.filter(v=>v.favorite).length,
+    daily:vs.filter(v=>v.mode==='daily').length,
+    project:vs.filter(v=>v.mode==='project').length,
+    flip:vs.filter(v=>v.mode==='flip').length,
+  };
+}
+function garageHeroHtml(){
+  const gs=garageStats();
+  return `<div class="heroInner"><div><span class="eyebrow">Built for actual car people</span><h2>Your Garage</h2><p>Track flips, beaters, daily drivers, and money-pit projects without handing your data to anybody.</p><div class="heroChips"><span class="heroChip">${gs.project} project</span><span class="heroChip">${gs.daily} daily</span><span class="heroChip">${gs.flip} flip</span><span class="heroChip">${gs.favorites} favorite</span></div></div><div class="heroStats"><div class="heroStat"><span>Active</span><strong>${gs.active}</strong></div><div class="heroStat"><span>Sold</span><strong>${gs.sold}</strong></div><div class="heroStat"><span>Crashed</span><strong>${gs.crashed}</strong></div><div class="heroStat"><span>Total Records</span><strong>${gs.total}</strong></div></div></div>`;
+}
+function distanceLabel(){return appSettings().distanceUnit==='mi'?'mi':'km'}
+function volumeLabel(){return appSettings().volumeUnit==='gal'?'gal':'L'}
+function economyLabel(){return ({L100km:'L/100km', mpgUS:'MPG US', mpgImp:'MPG Imperial'})[appSettings().economyUnit] || 'L/100km'}
+function toKm(n){const v=Number(n||0); return appSettings().distanceUnit==='mi' ? v/0.621371 : v}
+function fromKm(n){const v=Number(n||0); return appSettings().distanceUnit==='mi' ? v*0.621371 : v}
+function toLitres(n){const v=Number(n||0); return appSettings().volumeUnit==='gal' ? v*3.785411784 : v}
+function fromLitres(n){const v=Number(n||0); return appSettings().volumeUnit==='gal' ? v/3.785411784 : v}
+function fmtNum(n, digits=1){ const v=Number(n||0); return v.toLocaleString(undefined,{maximumFractionDigits:digits}); }
+function km(n){return n?fmtNum(fromKm(n), appSettings().distanceUnit==='mi'?1:0)+' '+distanceLabel():'—'}
+function volume(n){return n?fmtNum(fromLitres(n), appSettings().volumeUnit==='gal'?2:1)+' '+volumeLabel():'—'}
+function inputDistance(n){ const v=fromKm(n); return Number.isFinite(v) && v>0 ? Number(v.toFixed(appSettings().distanceUnit==='mi'?1:0)) : '' }
+function inputVolume(n){ const v=fromLitres(n); return Number.isFinite(v) && v>0 ? Number(v.toFixed(appSettings().volumeUnit==='gal'?3:2)) : '' }
+function fuelEconomyText(l100){
+  if(!l100) return '—';
+  const s=appSettings();
+  if(s.economyUnit==='mpgUS') return (235.214583/Number(l100)).toFixed(1)+' MPG US';
+  if(s.economyUnit==='mpgImp') return (282.480936/Number(l100)).toFixed(1)+' MPG Imperial';
+  return Number(l100).toFixed(1)+' L/100km';
+}
+function applyUnitText(root=document){
+  root.querySelectorAll('.distanceUnitText').forEach(x=>x.textContent=distanceLabel());
+  root.querySelectorAll('.volumeUnitText').forEach(x=>x.textContent=volumeLabel());
+  root.querySelectorAll('.economyUnitText').forEach(x=>x.textContent=economyLabel());
+}
+function basicFileToDataUrl(file){return new Promise((res,rej)=>{ if(!file) return res(''); const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error||new Error('Could not read photo')); r.readAsDataURL(file); })}
+function compressImageFile(file, maxSide=1400, quality=0.82){
+  return new Promise((resolve,reject)=>{
+    if(!file) return resolve('');
+    if(!String(file.type||'').startsWith('image/')) return basicFileToDataUrl(file).then(resolve).catch(reject);
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const scale=Math.min(1, maxSide/Math.max(img.width||1,img.height||1));
+        const w=Math.max(1, Math.round((img.width||1)*scale));
+        const h=Math.max(1, Math.round((img.height||1)*scale));
+        const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      }catch(err){ URL.revokeObjectURL(url); basicFileToDataUrl(file).then(resolve).catch(reject); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); basicFileToDataUrl(file).then(resolve).catch(reject); };
+    img.src=url;
+  });
+}
+async function fileToDataUrl(file){return compressImageFile(file)}
+async function filesToDataUrls(files){return Promise.all(Array.from(files||[]).map(fileToDataUrl))}
+function render(templateId){ const view=document.getElementById('view'); view.innerHTML=''; view.append(document.getElementById(templateId).content.cloneNode(true)); }
+function renderHtml(html){ const view=document.getElementById('view'); view.innerHTML=html; }
+function vehicleById(id){return state.vehicles.find(v=>v.id===id)}
+function logById(v,id){return (v.logs||[]).find(l=>l.id===id)}
+function getLogs(v,type){return (v.logs||[]).filter(l=>l.type===type)}
+function costOfLog(l){return Number(l.cost||0)+Number(l.fuelCost||0)}
+function totalSpent(v){ return (v.logs||[]).reduce((sum,l)=>sum+costOfLog(l),0) }
+function currentMileage(v){
+  const logs=(v.logs||[]).filter(l=>l.mileage||l.odometer).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const last=logs.length ? logs[logs.length-1] : null; return Number((last&&(last.mileage||last.odometer)) || v.mileage || 0);
+}
+function currentMonthSpent(v){ const now=new Date(); return (v.logs||[]).reduce((s,l)=>{ const d=new Date(l.date); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()?s+costOfLog(l):s },0); }
+function fuelEconomy(v){
+  const logs=getLogs(v,'fuel').filter(l=>Number(l.litres)>0 && Number(l.kmTravelled)>0);
+  if(!logs.length) return null;
+  const litres=logs.reduce((s,l)=>s+Number(l.litres),0); const dist=logs.reduce((s,l)=>s+Number(l.kmTravelled),0);
+  return dist ? (litres/dist*100) : null;
+}
+function diyHours(v){return (v.logs||[]).reduce((s,l)=>s+Number(l.hours||0),0)}
+function soldPrice(v){ if(Number(v.soldPrice)>0) return Number(v.soldPrice); const sale=[...(v.logs||[])].filter(l=>l.type==='sale'&&Number(l.salePrice)>0).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]; return sale?Number(sale.salePrice):0; }
+function saleMileage(v){ return Number(v.saleMileage || v.soldMileage || 0); }
+function kmOwnedAtSale(v){ const start=Number(v.mileage||0); const end=saleMileage(v); return end>start ? end-start : 0; }
+function netCostAfterSale(v){ return Number(v.purchasePrice||0)+totalSpent(v)-soldPrice(v); }
+function costPerKmAfterSale(v){ const owned=kmOwnedAtSale(v); return owned>0 ? netCostAfterSale(v)/owned : null; }
+function dailyCostPerKmAtSale(v){ const owned=kmOwnedAtSale(v); return owned>0 ? totalSpent(v)/owned : null; }
+
+function isLocked(v){ return v.status==='Sold' || v.status==='Crashed'; }
+function isFavoriteAllowed(v){ return v.mode==='daily' || v.mode==='project'; }
+function favoriteLimit(mode){ return mode==='project' ? 2 : (mode==='daily' ? 2 : 0); }
+function activeFavoriteRank(v){
+  if(!v.favorite) return 999;
+  if(v.mode==='project') return v.favoriteSlot || 1;
+  if(v.mode==='daily') return 2 + (v.favoriteSlot || 1);
+  return 999;
+}
+function sortedVehicles(){
+  return [...state.vehicles].sort((a,b)=>{
+    const aSold=a.status==='Sold', bSold=b.status==='Sold';
+    if(aSold!==bSold) return aSold ? 1 : -1;
+    const af=!!a.favorite && isFavoriteAllowed(a) && !aSold;
+    const bf=!!b.favorite && isFavoriteAllowed(b) && !bSold;
+    if(af!==bf) return af ? -1 : 1;
+    if(af&&bf) return activeFavoriteRank(a)-activeFavoriteRank(b);
+    if(a.status==='Crashed'!== (b.status==='Crashed')) return a.status==='Crashed'?1:-1;
+    return String(a.name||'').localeCompare(String(b.name||''));
+  });
+}
+function favoriteLabel(v){
+  if(!v.favorite) return '☆ Favorite';
+  return v.mode==='project' ? `★ P${v.favoriteSlot||1}` : `★ D${v.favoriteSlot||1}`;
+}
+function showFavoriteChoice(targetId){
+  const target=vehicleById(targetId); if(!target || !isFavoriteAllowed(target)) return;
+  const mode=target.mode;
+  const favs=state.vehicles.filter(v=>v.id!==targetId && v.mode===mode && v.favorite && v.status!=='Sold').sort((a,b)=>(a.favoriteSlot||1)-(b.favoriteSlot||1));
+  const limit=favoriteLimit(mode);
+  if(target.favorite){ target.favorite=false; target.favoriteSlot=0; saveState(); showHome(); return; }
+  if(favs.length < limit){ target.favorite=true; target.favoriteSlot=favs.length+1; saveState(); showHome(); return; }
+  renderHtml(`<section class="panel"><div class="row between"><h2>Pick a ${modeLabels[mode]} Favourite to Remove</h2><button class="ghost backBtn">Back</button></div><p class="muted">Only ${limit} ${modeLabels[mode]} records can be favourited. Choose one to remove, then ${escapeHtml(target.name||'this record')} becomes the new favourite.</p><div class="stack">${favs.map(v=>`<button class="ghost" data-replace-fav="${v.id}">Remove ${escapeHtml(v.name||'Unnamed Vehicle')}</button>`).join('')}</div></section>`);
+  document.querySelector('.backBtn').onclick=showHome;
+  document.querySelectorAll('[data-replace-fav]').forEach(btn=>btn.onclick=()=>{
+    const old=vehicleById(btn.dataset.replaceFav);
+    const slot=old.favoriteSlot||1;
+    old.favorite=false; old.favoriteSlot=0;
+    target.favorite=true; target.favoriteSlot=slot;
+    saveState(); showHome();
+  });
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+function attr(s){return escapeHtml(s)}
+
+function showHome(){
+  setMenuScreen(false);
+  applyAppearance();
+  render('homeTemplate');
+  currentVehicleId=null;
+  const hero=document.getElementById('garageHero'); if(hero) hero.innerHTML=garageHeroHtml();
+  const topAdd=document.getElementById('newVehicleBtn'); if(topAdd) topAdd.onclick=()=>showVehicleForm();
+  const fab=document.getElementById('floatingAddVehicleBtn'); if(fab) fab.onclick=()=>showVehicleForm();
+  document.getElementById('settingsBtn').onclick=showMenu;
+  const list=document.getElementById('vehicleList');
+  document.getElementById('emptyState').classList.toggle('hidden', state.vehicles.length>0);
+  list.innerHTML = sortedVehicles().map(v=>vehicleCardHtml(v)).join('');
+  list.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showDetail(b.dataset.open));
+  list.querySelectorAll('[data-addlog]').forEach(b=>b.onclick=()=>showLogForm(b.dataset.addlog));
+  list.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>showFavoriteChoice(b.dataset.favorite));
+}
+
+function modeMicrocopy(mode){
+  if(mode==='project') return 'Build thread';
+  if(mode==='flip') return 'Profit hunt';
+  return 'Daily driver';
+}
+function modeVisualHtml(v, mode){
+  const label = mode==='project'?'PROJECT':mode==='flip'?'FLIP':'DAILY';
+  const icon = mode==='project'?'✦':mode==='flip'?'$':'◆';
+  return `<div class="placeholderInner"><div class="placeholderIcon">${icon}</div><div><strong>${label}</strong><span>${escapeHtml([v.year,v.make,v.model].filter(Boolean).join(' ')||'Garage Record')}</span></div></div>`;
+}
+
+function showToast(message='Saved'){
+  const old=document.querySelector('.toastNotice'); if(old) old.remove();
+  const t=document.createElement('div');
+  t.className='toastNotice';
+  t.textContent=message;
+  document.body.appendChild(t);
+  setTimeout(()=>t.classList.add('show'), 20);
+  setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(), 220)}, 1450);
+}
+function vehicleCardHtml(v){
+  const mode=v.mode||'daily';
+  let stats='';
+  if(v.status==='Sold' && mode==='flip'){
+    const sold=soldPrice(v); const profit=sold-Number(v.purchasePrice||0)-totalSpent(v);
+    stats = `<div class="stat"><span>Sold For</span><strong>${money(sold)}</strong></div><div class="stat"><span>Profit</span><strong class="${profit<0?'warn':'ok'}">${money(profit)}</strong></div>`;
+  } else if(v.status==='Sold' && mode==='daily'){
+    const cpk=dailyCostPerKmAtSale(v);
+    stats = `<div class="stat"><span>Sold For</span><strong>${money(soldPrice(v))}</strong></div><div class="stat"><span>Average</span><strong>${cpk===null?'—':money(cpk)+'/km'}</strong></div>`;
+  } else if(v.status==='Sold' && mode==='project'){
+    const sold=soldPrice(v); const allIn=Number(v.purchasePrice||0)+totalSpent(v);
+    const phrase=sold>allIn?'free memories':'it was all worth it';
+    stats = `<div class="stat wide"><span>Sold Project</span><strong>${phrase}</strong></div>`;
+  } else if(mode==='project'){
+    const remaining=Number(v.monthlyBudget||0)-currentMonthSpent(v);
+    stats = `<div class="stat"><span>Monthly Budget Left</span><strong class="${remaining<0?'warn':'ok'}">${money(remaining)}</strong></div><div class="stat"><span>DIY Hours</span><strong>${diyHours(v).toFixed(1)}</strong></div>`;
+  } else if(mode==='daily'){
+    const econ=fuelEconomy(v);
+    stats = `<div class="stat"><span>Mileage</span><strong>${km(currentMileage(v))}</strong></div><div class="stat"><span>Fuel Economy</span><strong>${fuelEconomyText(econ)}</strong></div>`;
+  } else {
+    stats = `<div class="stat"><span>Purchase</span><strong>${money(v.purchasePrice)}</strong></div><div class="stat"><span>Spent</span><strong>${money(totalSpent(v))}</strong></div>`;
+  }
+  const statusBadge = v.status ? `<span class="badge status ${String(v.status).toLowerCase()}">${escapeHtml(v.status)}</span>` : '';
+  const favBtn = isFavoriteAllowed(v) && v.status!=='Sold' ? `<button class="ghost" data-favorite="${v.id}">${favoriteLabel(v)}</button>` : '';
+  const addDisabled = isLocked(v) ? 'disabled title="Locked record"' : `data-addlog="${v.id}"`;
+  const visual = modeVisualHtml(v, mode);
+  return `<article class="card vehicleCard mode-${mode} ${v.status==='Sold'?'soldCard':''} ${v.status==='Crashed'?'crashedCard':''}">
+    <div class="cardGlow"></div>
+    <div class="cardTop cardTopRaised"><div><span class="badge ${mode}">${modeLabels[mode]}</span><h2>${escapeHtml(v.name||'Unnamed Vehicle')}</h2><p>${escapeHtml([v.year,v.make,v.model].filter(Boolean).join(' ')||'No vehicle info')}</p></div><div class="badgeStack">${statusBadge}</div></div>
+    ${v.photo?`<img class="cardImg" src="${v.photo}">`:`<div class="cardImg placeholderArt mode-${mode}">${visual}</div>`}
+    <div class="statGrid">${stats}</div>
+    <div class="actions"><button class="ghost" data-open="${v.id}">Open Record</button><button class="primary" ${addDisabled}>+ Add Log</button>${favBtn}</div>
+  </article>`
+}
+
+function showVehicleForm(vehicleId=null){
+  setMenuScreen(false);
+  render('vehicleFormTemplate');
+  const edit=vehicleId?vehicleById(vehicleId):null;
+  if(!edit){ currentHeroExample = heroCars[Math.floor(Math.random()*heroCars.length)]; }
+  document.querySelector('.backBtn').onclick=()=> edit?showDetail(vehicleId):showHome();
+  document.getElementById('settingsBtn').onclick=showMenu;
+  pendingMode=edit?.mode||null;
+  if(edit){ document.getElementById('formTitle').textContent='Edit Vehicle'; }
+  document.querySelectorAll('.modeBtn').forEach(btn=>{
+    btn.onclick=()=>selectVehicleMode(btn.dataset.mode, edit);
+    if(btn.dataset.mode===pendingMode) btn.classList.add('active');
+  });
+  applyVehicleExamplePlaceholders(); applyUnitText();
+  if(edit) selectVehicleMode(edit.mode, edit, true);
+  
+document.getElementById('vehicleForm').onsubmit=async e=>{
+    e.preventDefault();
+    const form=e.target;
+    const submitBtn=form.querySelector('button[type="submit"]');
+    if(submitBtn){ submitBtn.disabled=true; submitBtn.textContent='Saving...'; }
+    try{
+      const fd=new FormData(form);
+      const photoCandidates=[fd.get('photoCamera'), fd.get('photoLibrary')].filter(f=>f && f.size);
+      const photoFile=photoCandidates[0];
+      const photo=photoFile ? await fileToDataUrl(photoFile) : (edit?.photo||'');
+      const data={
+        id: edit?.id || uid(), mode: pendingMode, name: fd.get('name'), year: fd.get('year'), make: fd.get('make'), model: fd.get('model'), engine: fd.get('engine'), vin: fd.get('vin'), mileage: toKm(fd.get('mileage')), photo,
+        fuelGoal: Number(fd.get('fuelGoal')||0), monthlyBudget: Number(fd.get('monthlyBudget')||0), purchasePrice: Number(fd.get('purchasePrice')||0), targetSalePrice: Number(fd.get('targetSalePrice')||0), logs: edit?.logs || []
+      };
+      const wasEdit=!!edit;
+      if(edit){ Object.assign(edit,data); } else { state.vehicles.push(data); }
+      if(!saveState()){
+        if(!wasEdit) state.vehicles=state.vehicles.filter(v=>v.id!==data.id);
+        return;
+      }
+      showDetail(data.id);
+      showToast(wasEdit ? 'Saved' : 'Vehicle Added');
+    }catch(err){
+      console.error(err);
+      alert('Photo save failed. Try taking a normal photo or picking a smaller image from your library.');
+    }finally{
+      if(submitBtn){ submitBtn.disabled=false; submitBtn.textContent='Save Vehicle'; }
+    }
+  };
+}
+
+function selectVehicleMode(mode, edit=null, preserve=false){
+  pendingMode=mode;
+  document.getElementById('vehicleForm').classList.remove('hidden');
+  document.getElementById('selectedModeTitle').textContent=modeLabels[mode]+' Record Setup';
+  document.querySelectorAll('.modeBtn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.querySelectorAll('.modeFields').forEach(f=>f.classList.add('hidden'));
+  document.getElementById(mode+'Fields').classList.remove('hidden');
+  applyVehicleExamplePlaceholders(); applyUnitText();
+  if(edit && preserve){
+    const f=document.getElementById('vehicleForm');
+    ['name','year','make','model','engine','vin','fuelGoal','monthlyBudget','purchasePrice','targetSalePrice'].forEach(k=>{ if(f.elements[k]) f.elements[k].value=edit[k]||''; }); if(f.elements.mileage) f.elements.mileage.value=inputDistance(edit.mileage);
+  }
+}
+function applyVehicleExamplePlaceholders(){
+  const f=document.getElementById('vehicleForm');
+  if(!f) return;
+  const e=currentHeroExample || heroCars[0];
+  if(f.elements.name) f.elements.name.placeholder = `Ex: ${e.name}`;
+  if(f.elements.year) f.elements.year.placeholder = e.year;
+  if(f.elements.make) f.elements.make.placeholder = e.make;
+  if(f.elements.model) f.elements.model.placeholder = e.model;
+  if(f.elements.engine) f.elements.engine.placeholder = e.engine;
+}
+
+function showDetail(id){
+  setMenuScreen(false);
+  currentVehicleId=id; const v=vehicleById(id); if(!v) return showHome(); render('detailTemplate');
+  document.querySelector('.backBtn').onclick=showHome; document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('changeModeBtn').onclick=()=>showChangeMode(v.id);
+  const addBtn=document.getElementById('addLogBtn');
+  const soldBtn=document.getElementById('soldVehicleBtn');
+  const crashedBtn=document.getElementById('crashedVehicleBtn');
+  const editBtn=document.getElementById('editVehicleBtn');
+  if(isLocked(v)){
+    addBtn.disabled=true; addBtn.textContent='Locked'; addBtn.classList.add('disabled');
+    soldBtn.disabled=true; crashedBtn.disabled=true;
+    if(v.status==='Sold'){ soldBtn.disabled=false; soldBtn.textContent='Bought Back'; soldBtn.onclick=()=>showBoughtBackForm(v.id); }
+    if(v.status==='Crashed'){ crashedBtn.disabled=false; crashedBtn.textContent='Repaired'; crashedBtn.onclick=()=>showRepairedForm(v.id); }
+  } else {
+    addBtn.onclick=()=>showLogForm(v.id);
+    soldBtn.onclick=()=>showSoldForm(v.id);
+    crashedBtn.onclick=()=>showCrashedForm(v.id);
+  }
+  editBtn.onclick=()=>showVehicleForm(v.id);
+  document.getElementById('deleteVehicleBtn').onclick=()=>{ if(confirm('Delete this vehicle record forever?')){state.vehicles=state.vehicles.filter(x=>x.id!==v.id);saveState();showHome()} };
+  document.getElementById('vehicleHeader').innerHTML=`${v.photo?`<img src="${v.photo}">`:`<div class="cardImg"></div>`}<div><span class="badge ${v.mode}">${modeLabels[v.mode]}</span>${v.status?` <span class="badge">${escapeHtml(v.status)}</span>`:''}<h2>${escapeHtml(v.name)}</h2><p>${escapeHtml([v.year,v.make,v.model,v.engine].filter(Boolean).join(' • '))}</p><p>${v.vin?'VIN: '+escapeHtml(v.vin):'No VIN saved'}</p></div>`;
+  document.getElementById('detailStats').innerHTML=detailStatsHtml(v);
+  document.getElementById('modePanel').innerHTML=modePanelHtml(v);
+  const timeline=document.getElementById('logList');
+  const regularLogs=(v.logs||[]).filter(l=>l.type!=='wishlist').sort((a,b)=>new Date(b.date)-new Date(a.date));
+  timeline.innerHTML=regularLogs.length?regularLogs.map(l=>logThumbHtml(l)).join(''):'<p class="muted">No logs yet.</p>';
+  timeline.querySelectorAll('[data-view-log]').forEach(b=>b.onclick=()=>showLogDetail(v.id,b.dataset.viewLog));
+  document.querySelectorAll('[data-view-wishlist]').forEach(b=>b.onclick=()=>showLogDetail(v.id,b.dataset.viewWishlist));
+}
+function detailStatsHtml(v){
+  const spent=totalSpent(v), allIn=Number(v.purchasePrice||0)+spent, sold=soldPrice(v), profit=sold? sold-allIn:0;
+  if(v.status==='Sold' && v.mode==='flip') return `<div class="stat"><span>Sold For</span><strong>${money(sold)}</strong></div><div class="stat"><span>Profit</span><strong class="${profit<0?'warn':'ok'}">${money(profit)}</strong></div><div class="stat"><span>Sale Mileage</span><strong>${km(saleMileage(v))}</strong></div>`;
+  if(v.status==='Sold' && v.mode==='daily') { const cpk=dailyCostPerKmAtSale(v); return `<div class="stat"><span>Sold For</span><strong>${money(sold)}</strong></div><div class="stat"><span>Average</span><strong>${cpk===null?'—':money(cpk)+'/km'}</strong></div><div class="stat"><span>${distanceLabel()} Owned</span><strong>${km(kmOwnedAtSale(v))}</strong></div>`; }
+  if(v.status==='Sold' && v.mode==='project') { const phrase=sold>allIn?'free memories':'it was all worth it'; return `<div class="stat wide"><span>Sold Project</span><strong>${phrase}</strong></div><div class="stat"><span>Sold For</span><strong>${money(sold)}</strong></div><div class="stat"><span>Sale Mileage</span><strong>${km(saleMileage(v))}</strong></div>`; }
+  if(v.mode==='project'){
+    const remaining=Number(v.monthlyBudget||0)-currentMonthSpent(v);
+    return `<div class="stat"><span>Budget Remaining</span><strong class="${remaining<0?'warn':'ok'}">${money(remaining)}</strong></div><div class="stat"><span>DIY Hours</span><strong>${diyHours(v).toFixed(1)}</strong></div><div class="stat"><span>Total Spent</span><strong>${money(spent)}</strong></div>`;
+  }
+  if(v.mode==='daily') return `<div class="stat"><span>Mileage</span><strong>${km(currentMileage(v))}</strong></div><div class="stat"><span>Fuel Economy</span><strong>${fuelEconomyText(fuelEconomy(v))}</strong></div><div class="stat"><span>Total Spent</span><strong>${money(spent)}</strong></div>`;
+  return `<div class="stat"><span>Purchase</span><strong>${money(v.purchasePrice)}</strong></div><div class="stat"><span>Spent</span><strong>${money(spent)}</strong></div><div class="stat"><span>${sold?'Profit/Loss':'All-In So Far'}</span><strong class="${profit<0?'warn':'ok'}">${sold?money(profit):money(allIn)}</strong></div>`;
+}
+function modePanelHtml(v){
+  const statusCard = v.status==='Crashed' ? `<div class="card"><h2>Crashed</h2><p>Date: <b>${escapeHtml(v.crashedDate||'Not set')}</b> • Mileage: <b>${km(v.crashMileage)}</b>${v.crashNotes?` • ${escapeHtml(v.crashNotes)}`:''}</p></div>` : '';
+  if(v.mode==='project'){
+    const remaining=Number(v.monthlyBudget||0)-currentMonthSpent(v);
+    const plans=getLogs(v,'wishlist');
+    const planHtml=plans.length ? `<div class="miniList">${plans.map(wishlistThumbHtml).join('')}</div>` : '<p class="muted">No wishlist/future plans yet.</p>';
+    return `${statusCard}<div class="card"><h2>Project Budget</h2><p>Monthly budget: <b>${money(v.monthlyBudget)}</b> • Spent this month: <b>${money(currentMonthSpent(v))}</b> • Remaining: <b class="${remaining<0?'warn':'ok'}">${money(remaining)}</b> • DIY hours: <b>${diyHours(v).toFixed(1)}</b></p><p>Smiles per gallon: <b>${fuelEconomy(v)?'High probably':'Not tracked yet'}</b></p></div><div class="card"><h2>Wishlist / Future Plans</h2>${planHtml}</div>`;
+  }
+  if(v.mode==='daily') return `${statusCard}<div class="card"><h2>Daily Running Cost</h2><p>Fuel economy: <b>${fuelEconomy(v)?fuelEconomyText(fuelEconomy(v)):'Add fuel logs to calculate'}</b></p></div>`;
+  const sold=soldPrice(v); if(sold){ const spent=totalSpent(v); const profit=sold-Number(v.purchasePrice||0)-spent; return `${statusCard}<div class="card"><h2>Flip Sale Summary</h2><p>Time spent: <b>${diyHours(v).toFixed(1)} hr</b> • Money spent: <b>${money(Number(v.purchasePrice||0)+spent)}</b> • Sale price: <b>${money(sold)}</b> • Money made: <b class="${profit<0?'warn':'ok'}">${money(profit)}</b></p><p class="muted">Next version: ask to delete/archive this record in 24 hours or 7 days.</p></div>`; }
+  return `${statusCard}<div class="card"><h2>Flip Tracking</h2><p>EPA rating: <b>probably terrible</b>. Purchase + spend tracked until sold from the vehicle menu.</p></div>`;
+}
+function wishlistThumbHtml(l){
+  return `<div class="logThumb"><div><b>${escapeHtml(l.title||'Future plan')}</b><p class="muted">${l.estCost?`Est. ${money(l.estCost)}`:'No cost set'}${l.priority?` • ${escapeHtml(l.priority)}`:''}</p></div><button class="ghost small" data-view-wishlist="${l.id}">View</button></div>`;
+}
+function logThumbHtml(l){
+  const label=logLabel(l.type);
+  const small = l.type==='fuel' ? `${volume(l.litres)}${l.kmTravelled?` • ${km(l.kmTravelled)}`:''}` : (costOfLog(l)?money(costOfLog(l)):(l.mileage?km(l.mileage):(l.hours?`${l.hours} hr`:'')));
+  return `<div class="log logThumb"><div><div class="logHead"><span class="logTitle">${escapeHtml(label)}</span><span class="badge">${escapeHtml(l.date||'')}</span></div><p class="muted">${escapeHtml(l.title||label)}${small?` • ${escapeHtml(small)}`:''}</p></div><button class="ghost small" data-view-log="${l.id}">View</button></div>`;
+}
+
+function showChangeMode(id){
+  setMenuScreen(false);
+  const v=vehicleById(id); if(!v) return showHome(); render('changeModeTemplate');
+  document.querySelector('.backBtn').onclick=()=>showDetail(id); document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('currentModeText').textContent=`Current mode: ${modeLabels[v.mode]}`;
+  document.querySelectorAll('[data-change-mode]').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.changeMode===v.mode);
+    btn.onclick=()=>{
+      const next=btn.dataset.changeMode;
+      if(next===v.mode){ showDetail(id); return; }
+      v.mode=next;
+      if(next==='flip'){ v.favorite=false; v.favoriteSlot=0; }
+      if(next==='project' && v.monthlyBudget===undefined) v.monthlyBudget=0;
+      if(next==='flip' && v.purchasePrice===undefined) v.purchasePrice=0;
+      saveState(); showDetail(id);
+    };
+  });
+}
+
+function showLogForm(vehicleId, presetType=null, presetData={}){
+  setMenuScreen(false);
+  const v=vehicleById(vehicleId); if(!v) return showHome(); if(isLocked(v)) return showDetail(vehicleId); render('logFormTemplate');
+  document.querySelector('.backBtn').onclick=()=>showDetail(vehicleId); document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('logVehicleName').textContent=`Adding record to ${v.name}`;
+  const picker=document.getElementById('logTypePicker'); picker.innerHTML=logTypesByMode[v.mode].map(([type,label])=>`<button class="modeBtn" data-type="${type}">${label}</button>`).join('');
+  picker.querySelectorAll('button').forEach(btn=>btn.onclick=()=>selectLogType(btn.dataset.type, v));
+  if(presetType){ selectLogType(presetType,v,presetData); }
+  document.getElementById('logForm').onsubmit=async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const log=await formDataToLog(fd, pendingLogType, uid(), {}, true);
+    v.logs=v.logs||[]; v.logs.push(log); saveState(); showDetail(vehicleId);
+  };
+}
+function selectLogType(type,v,presetData={}){
+  pendingLogType=type;
+  document.getElementById('logForm').classList.remove('hidden');
+  document.getElementById('selectedLogTitle').textContent=logLabel(type);
+  document.querySelectorAll('#logTypePicker .modeBtn').forEach(b=>b.classList.toggle('active', b.dataset.type===type));
+  document.getElementById('logDynamicFields').innerHTML=fieldsForLog(type, presetData);
+  document.querySelector('#logForm [name=date]').value=presetData.date||today();
+}
+function fieldsForLog(type, data={}){
+  const val=(k)=>attr(data[k]??'');
+  const valDistance=(k)=>attr(inputDistance(data[k]));
+  const valVolume=(k)=>attr(inputVolume(data[k]));
+  const area=(k)=>escapeHtml(data[k]??'');
+  const commonNotes=`<label>Notes<textarea name="notes" placeholder="Optional notes">${area('notes')}</textarea></label>`;
+  const receipts='<div class="photoBox"><strong>Receipt Photos</strong><div class="grid2"><label>Photo Library<input name="receipts" type="file" accept="image/*,.heic,.heif" multiple></label><label>Take Receipt Photo<input name="receipts" type="file" accept="image/*,.heic,.heif" capture="environment"></label></div></div>';
+  const gallery='<div class="photoBox"><strong>Gallery Photos</strong><div class="grid2"><label>Photo Library<input name="gallery" type="file" accept="image/*,.heic,.heif" multiple></label><label>Take Gallery Photo<input name="gallery" type="file" accept="image/*,.heic,.heif" capture="environment"></label></div></div>';
+  if(type==='fuel') return `<label>Odometer (${distanceLabel()})<input name="odometer" type="number" step="0.1" placeholder="${distanceLabel()}" value="${valDistance('odometer')}"></label><div class="grid2"><label>Fuel Filled (${volumeLabel()})<input name="litres" type="number" step="0.001" placeholder="${volumeLabel()}" value="${valVolume('litres')}"></label><label>Distance Travelled (${distanceLabel()})<input name="kmTravelled" type="number" step="0.1" placeholder="${distanceLabel()}" value="${valDistance('kmTravelled')}"></label><label>Fuel Cost<input name="fuelCost" type="number" step="0.01" value="${val('fuelCost')}"></label></div>${receipts}${commonNotes}`;
+  if(type==='part') return `<label>Part Name<input name="title" required placeholder="Ex: water pump, turbo, brakes" value="${val('title')}"></label><label>Part Cost<input name="cost" type="number" step="0.01" value="${val('cost')}"></label>${receipts}${gallery}${commonNotes}`;
+  if(type==='service') return `<label>Service Done<input name="title" required placeholder="Ex: oil change, timing belt" value="${val('title')}"></label><div class="grid2"><label>Cost<input name="cost" type="number" step="0.01" value="${val('cost')}"></label><label>Mileage (${distanceLabel()})<input name="mileage" type="number" step="0.1" placeholder="${distanceLabel()}" value="${valDistance('mileage')}"></label><label>DIY Hours<input name="hours" type="number" step="0.1" value="${val('hours')}"></label></div>${receipts}${gallery}${commonNotes}`;
+  if(type==='mod') return `<label>Mod Name<input name="title" required placeholder="Ex: cam swap, lift kit, tune" value="${val('title')}"></label><div class="grid2"><label>Cost<input name="cost" type="number" step="0.01" value="${val('cost')}"></label><label>DIY Hours<input name="hours" type="number" step="0.1" value="${val('hours')}"></label></div>${receipts}${gallery}${commonNotes}`;
+  if(type==='wishlist') return `<label>Wishlist / Future Plan<input name="title" required placeholder="Ex: turbo kit, coilovers, paint correction" value="${val('title')}"></label><div class="grid2"><label>Estimated Cost<input name="estCost" type="number" step="0.01" value="${val('estCost')}"></label><label>Expected DIY Hours<input name="hours" type="number" step="0.1" value="${val('hours')}"></label><label>Priority<select name="priority"><option value="Someday" ${data.priority==='Someday'?'selected':''}>Someday</option><option value="Soon" ${data.priority==='Soon'?'selected':''}>Soon</option><option value="Must Do" ${data.priority==='Must Do'?'selected':''}>Must Do</option></select></label></div>${gallery}${commonNotes}`;
+  if(type==='mileage') return `<label>Updated Mileage (${distanceLabel()})<input name="mileage" type="number" step="0.1" required placeholder="${distanceLabel()}" value="${valDistance('mileage')}"></label>${commonNotes}`;
+  if(type==='sale') return `<label>Sold Price<input name="salePrice" type="number" step="0.01" required value="${val('salePrice')}"></label><label>Sale Notes<textarea name="notes" placeholder="Buyer, sale details, what happened">${area('notes')}</textarea></label>`;
+  if(type==='gallery') return `${gallery}<label>Photo Note<input name="title" placeholder="Optional photo label" value="${val('title')}"></label>${commonNotes}`;
+  return `<label>Title<input name="title" required value="${val('title')}"></label>${commonNotes}`;
+}
+async function formDataToLog(fd,type,id,oldLog={}, appendPhotos=false){
+  const newReceipts=await filesToDataUrls(fd.getAll('receipts').filter(f=>f.size));
+  const newGallery=await filesToDataUrls(fd.getAll('gallery').filter(f=>f.size));
+  return {
+    id, type, date:fd.get('date')||today(), title:fd.get('title')||logLabel(type), notes:fd.get('notes')||'',
+    cost:Number(fd.get('cost')||0), estCost:Number(fd.get('estCost')||0), priority:fd.get('priority')||'',
+    mileage:toKm(fd.get('mileage')), odometer:toKm(fd.get('odometer')), litres:toLitres(fd.get('litres')), kmTravelled:toKm(fd.get('kmTravelled')), fuelCost:Number(fd.get('fuelCost')||0), hours:Number(fd.get('hours')||0), salePrice:Number(fd.get('salePrice')||0),
+    receipts: appendPhotos ? [...(oldLog.receipts||[]), ...newReceipts] : newReceipts,
+    gallery: appendPhotos ? [...(oldLog.gallery||[]), ...newGallery] : newGallery
+  };
+}
+function logLabel(type){ return ({fuel:'Fuel Fill', part:'Part Bought', service:'Service Done', mod:'Mod Added', mileage:'Mileage Update', sale:'Sale Price', sold:'Sold', crashed:'Crashed', boughtBack:'Bought Back', repaired:'Repaired', note:'Note', gallery:'Gallery Photo', wishlist:'Wishlist / Future Plan'})[type]||'Log'; }
+
+function showLogDetail(vehicleId, logId){
+  currentVehicleId=vehicleId;
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  const l=logById(v,logId); if(!l) return showDetail(vehicleId);
+  const isWish=l.type==='wishlist';
+  renderHtml(`<section class="panel">
+    <div class="row between"><button class="ghost backBtn">← Record</button><button id="settingsBtn" class="ghost">Menu</button></div>
+    <div class="row between logDetailTop"><div><span class="badge">${escapeHtml(logLabel(l.type))}</span><h2>${escapeHtml(l.title||logLabel(l.type))}</h2><p class="muted">${escapeHtml(l.date||'')}</p></div><button id="editLogBtn" class="primary">Edit</button></div>
+    ${logDetailHtml(l)}
+    <div class="actions">${isWish?'<button id="boughtWishlistBtn" class="primary">Bought This</button>':''}</div>
+  </section>`);
+  document.querySelector('.backBtn').onclick=()=>showDetail(vehicleId);
+  document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('editLogBtn').onclick=()=>showEditLog(vehicleId,logId);
+  if(isWish) document.getElementById('boughtWishlistBtn').onclick=()=>showBuyWishlist(vehicleId,logId);
+}
+function logDetailHtml(l){
+  const rows=[];
+  function add(label,value){ if(value!==undefined && value!==null && value!=='' && Number(value)!==0) rows.push(`<div class="stat"><span>${label}</span><strong>${value}</strong></div>`); }
+  add('Cost', costOfLog(l)?money(costOfLog(l)):'');
+  add('Estimated Cost', l.estCost?money(l.estCost):'');
+  add('Mileage', l.mileage?km(l.mileage):'');
+  add('Odometer', l.odometer?km(l.odometer):'');
+  add('Fuel Filled', l.litres?volume(l.litres):'');
+  add('Distance Travelled', l.kmTravelled?km(l.kmTravelled):'');
+  add('DIY Hours', l.hours?Number(l.hours).toFixed(1):'');
+  add('Sold Price', l.salePrice?money(l.salePrice):'');
+  add('Priority', l.priority?escapeHtml(l.priority):'');
+  return `<div class="statGrid">${rows.join('')||'<p class="muted">No extra numbers saved.</p>'}</div>${l.notes?`<div class="card"><h3>Notes</h3><p>${escapeHtml(l.notes)}</p></div>`:''}${photosHtml('Receipts',l.receipts)}${photosHtml('Gallery',l.gallery)}`;
+}
+function showEditLog(vehicleId, logId){
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  const l=logById(v,logId); if(!l) return showDetail(vehicleId);
+  renderHtml(`<section class="panel"><div class="row between"><h2>Edit ${escapeHtml(logLabel(l.type))}</h2><button class="ghost backBtn">Back</button></div><form id="editLogForm" class="form"><label>Date<input name="date" type="date" required value="${attr(l.date||today())}" /></label><div id="editLogFields">${fieldsForLog(l.type,l)}</div><p class="muted">Existing photos stay saved. New photos get added.</p><div class="actions"><button class="primary" type="submit">Save</button><button id="deleteLogBtn" class="danger" type="button">Delete</button></div></form></section>`);
+  document.querySelector('.backBtn').onclick=()=>showLogDetail(vehicleId,logId);
+  document.getElementById('deleteLogBtn').onclick=()=>{ if(confirm('Delete this log forever?')){ v.logs=(v.logs||[]).filter(x=>x.id!==logId); saveState(); showDetail(vehicleId); } };
+  document.getElementById('editLogForm').onsubmit=async e=>{
+    e.preventDefault(); const fd=new FormData(e.target);
+    const updated=await formDataToLog(fd,l.type,l.id,l,true);
+    Object.assign(l,updated); saveState(); showLogDetail(vehicleId,logId);
+  };
+}
+function showBuyWishlist(vehicleId, logId){
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  const w=logById(v,logId); if(!w) return showDetail(vehicleId);
+  renderHtml(`<section class="panel"><div class="row between"><h2>Bought Wishlist Item</h2><button class="ghost backBtn">Back</button></div><p class="muted">This creates a real Part Bought log and removes the wishlist item after you save.</p><form id="buyWishlistForm" class="form"><label>Date<input name="date" type="date" required value="${today()}" /></label>${fieldsForLog('part',{title:w.title,cost:w.estCost,notes:w.notes})}<div class="actions"><button class="primary" type="submit">Save as Bought Part</button></div></form></section>`);
+  document.querySelector('.backBtn').onclick=()=>showLogDetail(vehicleId,logId);
+  document.getElementById('buyWishlistForm').onsubmit=async e=>{
+    e.preventDefault(); const fd=new FormData(e.target);
+    const part=await formDataToLog(fd,'part',uid(),{},true);
+    part.gallery=[...(w.gallery||[]), ...(part.gallery||[])];
+    v.logs=(v.logs||[]).filter(x=>x.id!==logId);
+    v.logs.push(part);
+    saveState(); showLogDetail(vehicleId,part.id);
+  };
+}
+function photosHtml(label,arr){ if(!arr||!arr.length) return ''; return `<div class="card"><h3>${label}</h3><div class="thumbs">${arr.map(src=>`<img src="${src}">`).join('')}</div></div>` }
+
+
+function addStatusHistory(v, type, data={}){
+  v.logs = v.logs || [];
+  v.logs.push({
+    id: uid(),
+    type,
+    date: data.date || today(),
+    title: data.title || logLabel(type),
+    notes: data.notes || '',
+    cost: Number(data.cost || 0),
+    mileage: Number(data.mileage || 0),
+    salePrice: Number(data.salePrice || 0),
+    receipts: [],
+    gallery: []
+  });
+}
+
+function updateLatestStatusHistory(v, type, data={}){
+  v.logs = v.logs || [];
+  const existing = [...v.logs].reverse().find(l => l.type === type);
+  if(existing){
+    existing.date = data.date || existing.date || today();
+    existing.title = data.title || existing.title || logLabel(type);
+    existing.notes = data.notes || '';
+    existing.salePrice = Number(data.salePrice || 0);
+    existing.cost = Number(data.cost || existing.cost || 0);
+    existing.mileage = Number(data.mileage || existing.mileage || 0);
+  } else {
+    addStatusHistory(v, type, data);
+  }
+}
+
+
+function showSoldForm(vehicleId){
+  setMenuScreen(false);
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  renderHtml(`<section class="panel"><div class="row between"><h2>Mark Sold</h2><button class="ghost backBtn">Back</button></div><p class="muted">Sold is a vehicle-level record now. It is not an Add Log option.</p><form id="soldForm" class="form"><label>Sold Date<input name="soldDate" type="date" required value="${attr(v.soldDate||today())}" /></label><label>Sale Mileage (${distanceLabel()})<input name="saleMileage" type="number" step="0.1" required placeholder="${distanceLabel()}" value="${attr(inputDistance(v.saleMileage||currentMileage(v)||0))}" /></label><label>Sold Price<input name="soldPrice" type="number" step="0.01" required value="${attr(v.soldPrice||'')}" /></label><label>Sale Notes<textarea name="saleNotes" placeholder="Buyer, sale details, what happened">${escapeHtml(v.saleNotes||'')}</textarea></label><div class="actions"><button class="primary" type="submit">Save Sold</button><button id="clearSoldBtn" class="ghost" type="button">Clear Sold</button></div></form></section>`);
+  document.querySelector('.backBtn').onclick=()=>showDetail(vehicleId);
+  document.getElementById('clearSoldBtn').onclick=()=>{ v.status=''; v.soldDate=''; v.soldPrice=0; v.saleMileage=0; v.saleNotes=''; saveState(); showDetail(vehicleId); };
+  document.getElementById('soldForm').onsubmit=e=>{ e.preventDefault(); const fd=new FormData(e.target); const wasSold=v.status==='Sold'; v.status='Sold'; v.favorite=false; v.favoriteSlot=0; v.soldDate=fd.get('soldDate')||today(); v.saleMileage=toKm(fd.get('saleMileage')); v.soldPrice=Number(fd.get('soldPrice')||0); v.saleNotes=fd.get('saleNotes')||''; const history={date:v.soldDate,title:'Vehicle Sold',salePrice:v.soldPrice,mileage:v.saleMileage,notes:v.saleNotes||`Sold for ${money(v.soldPrice)} at ${km(v.saleMileage)}.`}; wasSold?updateLatestStatusHistory(v,'sold',history):addStatusHistory(v,'sold',history); saveState(); showHome(); };
+}
+function showCrashedForm(vehicleId){
+  setMenuScreen(false);
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  renderHtml(`<section class="panel"><div class="row between"><h2>Mark Crashed</h2><button class="ghost backBtn">Back</button></div><form id="crashedForm" class="form"><label>Crashed Date<input name="crashedDate" type="date" required value="${attr(v.crashedDate||today())}" /></label><label>Crash Mileage (${distanceLabel()})<input name="crashMileage" type="number" step="0.1" required placeholder="${distanceLabel()}" value="${attr(inputDistance(v.crashMileage||currentMileage(v)||0))}" /></label><label>Crash Notes<textarea name="crashNotes" placeholder="Damage, insurance, write-off, parts car, etc.">${escapeHtml(v.crashNotes||'')}</textarea></label><div class="actions"><button class="primary" type="submit">Save Crashed</button><button id="clearCrashedBtn" class="ghost" type="button">Clear Crashed</button></div></form></section>`);
+  document.querySelector('.backBtn').onclick=()=>showDetail(vehicleId);
+  document.getElementById('clearCrashedBtn').onclick=()=>{ if(v.status==='Crashed') v.status=''; v.crashedDate=''; v.crashMileage=0; v.crashNotes=''; saveState(); showDetail(vehicleId); };
+  document.getElementById('crashedForm').onsubmit=e=>{ e.preventDefault(); const fd=new FormData(e.target); const wasCrashed=v.status==='Crashed'; v.status='Crashed'; v.crashedDate=fd.get('crashedDate')||today(); v.crashMileage=toKm(fd.get('crashMileage')); v.crashNotes=fd.get('crashNotes')||''; const history={date:v.crashedDate,title:'Vehicle Crashed',mileage:v.crashMileage,notes:v.crashNotes||`Vehicle marked crashed at ${km(v.crashMileage)}.`}; wasCrashed?updateLatestStatusHistory(v,'crashed',history):addStatusHistory(v,'crashed',history); saveState(); showHome(); };
+}
+
+
+function showBoughtBackForm(vehicleId){
+  setMenuScreen(false);
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  renderHtml(`<section class="panel"><div class="row between"><h2>Bought Back</h2><button class="ghost backBtn">Back</button></div><p class="muted">This unlocks the record and adds the buy-back purchase to the timeline.</p><form id="boughtBackForm" class="form"><label>Date<input name="date" type="date" required value="${today()}" /></label><label>Buy Back Mileage (${distanceLabel()})<input name="mileage" type="number" step="0.1" required placeholder="${distanceLabel()}" value="${attr(inputDistance(currentMileage(v)||0))}" /></label><label>Buy Back Price<input name="cost" type="number" step="0.01" min="0" required placeholder="0.00" /></label><label>Notes<textarea name="notes" placeholder="Why it came back, condition, new plan"></textarea></label><div class="actions"><button class="primary" type="submit">Save Bought Back</button></div></form></section>`);
+  document.querySelector('.backBtn').onclick=()=>showDetail(vehicleId);
+  document.getElementById('boughtBackForm').onsubmit=e=>{ e.preventDefault(); const fd=new FormData(e.target); const cost=Number(fd.get('cost')||0); const mileage=toKm(fd.get('mileage')); v.logs=v.logs||[]; v.logs.push({id:uid(),type:'boughtBack',date:fd.get('date')||today(),title:'Bought Back',notes:fd.get('notes')||`Vehicle bought back for ${money(cost)} at ${km(mileage)} and returned to active records.`,cost,mileage,receipts:[],gallery:[]}); v.status=''; v.soldDate=''; v.soldPrice=0; v.saleMileage=0; v.saleNotes=''; saveState(); showDetail(vehicleId); };
+}
+function showRepairedForm(vehicleId){
+  setMenuScreen(false);
+  const v=vehicleById(vehicleId); if(!v) return showHome();
+  renderHtml(`<section class="panel"><div class="row between"><h2>Repaired</h2><button class="ghost backBtn">Back</button></div><p class="muted">This unlocks the record and adds a repair note to the timeline.</p><form id="repairedForm" class="form"><label>Date<input name="date" type="date" required value="${today()}" /></label><label>Repair Mileage (${distanceLabel()})<input name="mileage" type="number" step="0.1" required placeholder="${distanceLabel()}" value="${attr(inputDistance(currentMileage(v)||0))}" /></label><label>Repair Cost <span class="muted">optional</span><input name="cost" type="number" step="0.01" min="0" placeholder="0.00" /></label><label>Repair Notes<textarea name="notes" placeholder="What made it roadworthy again"></textarea></label><div class="actions"><button class="primary" type="submit">Save Repaired</button></div></form></section>`);
+  document.querySelector('.backBtn').onclick=()=>showDetail(vehicleId);
+  document.getElementById('repairedForm').onsubmit=e=>{ e.preventDefault(); const fd=new FormData(e.target); const cost=Number(fd.get('cost')||0); const mileage=toKm(fd.get('mileage')); v.logs=v.logs||[]; v.logs.push({id:uid(),type:'repaired',date:fd.get('date')||today(),title:'Repaired After Crash',notes:fd.get('notes')||(cost?`Vehicle repaired for ${money(cost)} at ${km(mileage)} and unlocked.`:`Vehicle marked repaired at ${km(mileage)} and unlocked.`),cost,mileage,hours:0,receipts:[],gallery:[]}); v.status=''; v.crashedDate=''; v.crashMileage=0; v.crashNotes=''; saveState(); showDetail(vehicleId); };
+}
+
+function returnFromMenu(){ currentVehicleId ? showDetail(currentVehicleId) : showHome(); }
+function showMenu(){
+  setMenuScreen(true);
+  render('menuTemplate');
+  document.querySelector('.backBtn').onclick=returnFromMenu;
+  document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('openSettings').onclick=showSettings;
+  document.getElementById('openBackup').onclick=showBackup;
+  document.getElementById('openImport').onclick=showImport;
+}
+
+function showSettings(){
+  setMenuScreen(true);
+  render('settingsTemplate');
+  applyAppearance();
+  const s=appSettings();
+  document.querySelector('.backBtn').onclick=showMenu;
+  document.getElementById('settingsBtn').onclick=showMenu;
+  const f=document.getElementById('settingsForm');
+  f.elements.distanceUnit.value=s.distanceUnit;
+  f.elements.volumeUnit.value=s.volumeUnit;
+  f.elements.economyUnit.value=s.economyUnit;
+  f.elements.theme.value=s.theme||'midnight';
+  f.elements.background.value=s.background||'blueprint';
+  refreshThemePreview(f);
+  f.elements.theme.onchange=()=>refreshThemePreview(f);
+  f.elements.background.onchange=()=>refreshThemePreview(f);
+  f.onsubmit=e=>{
+    e.preventDefault();
+    const fd=new FormData(f);
+    state.settings={
+      distanceUnit:fd.get('distanceUnit'),
+      volumeUnit:fd.get('volumeUnit'),
+      economyUnit:fd.get('economyUnit'),
+      theme:fd.get('theme'),
+      background:fd.get('background')
+    };
+    saveState();
+    applyAppearance();
+    showMenu();
+  };
+}
+
+function showBackup(){
+  setMenuScreen(true);
+  render('backupTemplate');
+  document.querySelector('.backBtn').onclick=showMenu;
+  document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('exportInfo').onclick=()=>exportData('info');
+  document.getElementById('exportReceipts').onclick=()=>exportData('receipts');
+  document.getElementById('exportAll').onclick=()=>exportData('all');
+}
+function showImport(){
+  setMenuScreen(true);
+  render('importTemplate');
+  document.querySelector('.backBtn').onclick=showMenu;
+  document.getElementById('settingsBtn').onclick=showMenu;
+  document.getElementById('importFile').onchange=e=>{ const file=e.target.files[0]; if(!file) return; const r=new FileReader(); r.onload=()=>{ try{ const incoming=normalizeState(JSON.parse(r.result)); if(confirm('Import will replace current local records. Continue?')){ state=incoming; saveState(); applyAppearance(); showHome(); } }catch{ alert('Bad backup file'); } }; r.readAsText(file); };
+}
+function exportData(level){
+  const clone=JSON.parse(JSON.stringify(state));
+  clone.vehicles.forEach(v=>(v.logs||[]).forEach(l=>{ if(level==='info'){l.receipts=[];l.gallery=[]} if(level==='receipts'){l.gallery=[]} }));
+  const blob=new Blob([JSON.stringify(clone,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`garage-record-${level}-${today()}.garage-record`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+
+// V6.7 delegated fallback for fixed bottom button and menu.
+document.addEventListener('click', function(e){
+  const el = e.target.closest && e.target.closest('button');
+  if(!el) return;
+  if(el.id === 'floatingAddVehicleBtn') { e.preventDefault(); showVehicleForm(); }
+  if(el.id === 'settingsBtn') { e.preventDefault(); showMenu(); }
+});
+window.addEventListener('error', function(e){
+  const view = document.getElementById('view');
+  if(view){
+    const box = document.createElement('div');
+    box.className = 'panel';
+    box.innerHTML = '<h2>App error</h2><p class="muted">Screenshot this and send it back.</p><pre style="white-space:pre-wrap">'+String(e.message||e.error||'Unknown error')+'</pre>';
+    view.prepend(box);
+  }
+});
+
+applyAppearance();
+showHome();
+
+  </script>
+  <!-- GitHub Pages test build: service worker disabled on purpose for Safari reliability. -->
+</body>
+</html>
